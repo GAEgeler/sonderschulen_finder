@@ -335,6 +335,17 @@
   .dist.pending{color:var(--ink-soft);font-weight:400;font-style:italic;}
   .dist.missing{color:var(--amber);font-weight:400;font-style:italic;}
   .warn-flag{cursor:help;}
+  .gm-link{font-size:12px;text-decoration:none;color:var(--ink-soft);}
+  .gm-link:hover{color:var(--red);}
+  .edit-btn{margin-top:6px;margin-right:4px;font-size:11px;padding:2px 8px;background:none;color:var(--ink-soft);border:1px solid var(--line);}
+  .edit-btn:hover{background:#eef4f1;color:var(--green);}
+  tr.edit-row td{background:#fffaf0;border-top:2px solid var(--red);padding:14px 16px;white-space:normal;}
+  .edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px;max-width:1100px;}
+  .edit-grid label{font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:3px;}
+  .edit-grid input[type=text],.edit-grid select{width:100%;}
+  .edit-grid .chk{display:inline-block;margin:0 12px 4px 0;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);}
+  .rm-btn{margin-top:6px;font-size:11px;padding:2px 8px;background:none;color:var(--ink-soft);border:1px solid var(--line);}
+  .rm-btn:hover{background:#fbeaea;color:var(--red-dark);}
   .kanton-pill-badge{
     font-size:12px;font-weight:700;color:var(--ink);
     background:#eee6d2;border-radius:2px;padding:2px 6px;
@@ -425,6 +436,28 @@
     <p class="status-line" id="importStatus"></p>
   </section>
 
+
+  <!-- NEUE INSTITUTION (einfachster Weg, Daten zu ergänzen) -->
+  <section class="panel">
+    <details id="addInstDetails">
+      <summary style="cursor:pointer;font-weight:700;">＋ Neue Institution hinzufügen</summary>
+      <p class="hint" style="margin-top:10px;">Nur Name und Kanton sind Pflicht. Alles andere kann später direkt in der Tabelle ergänzt werden. Wird sofort für alle gespeichert (sofern der Schlüssel hinterlegt ist).</p>
+      <div class="import-row">
+        <input type="text" id="niName" placeholder="Name der Institution *" style="flex:2 1 260px;">
+        <select id="niKanton" style="flex:0 0 90px;"></select>
+        <input type="text" id="niAdresse" placeholder="Strasse Nr." style="flex:1 1 180px;">
+        <input type="text" id="niPlz" placeholder="PLZ" style="flex:0 0 80px;">
+        <input type="text" id="niOrt" placeholder="Ort" style="flex:1 1 140px;">
+      </div>
+      <div class="import-row">
+        <input type="text" id="niTel" placeholder="Telefon" style="flex:1 1 160px;">
+        <input type="text" id="niWeb" placeholder="Website" style="flex:1 1 200px;">
+        <input type="text" id="niSchwerpunkt" placeholder="Schwerpunkt, z. B. Verhalten, Sprache" style="flex:2 1 240px;">
+      </div>
+      <div class="import-row"><button id="btnAddInst">Hinzufügen</button><span class="status-line" id="niStatus"></span></div>
+    </details>
+  </section>
+
   <!-- STEP 2: FILTER -->
   <section class="panel">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -486,7 +519,7 @@
   <!-- STEP 3: DISTANCE -->
   <section class="panel">
     <h2><span class="num">3</span>Distanz zum Wohnort des Kindes</h2>
-    <p class="hint">Adresse eingeben und berechnen lassen. Berechnet werden die ungefähre <strong>Fahrzeit mit dem Auto</strong> (via OSRM-Routing) und eine <strong>ÖV-Beispielverbindung</strong> (via transport.opendata.ch, Bahnhof–Bahnhof für den nächsten Schultag, 07:30 Uhr — ohne Fussweg zur Haustür, ohne aktuelle Störungen), sowie zur Einordnung die Luftlinie. Die Suche nach "max. Wert" lässt sich auf Fahrzeit Auto, Distanz Auto oder Fahrzeit ÖV einstellen. Alles läuft direkt im Browser über kostenlose öffentliche Dienste. Institutionen ohne hinterlegte Adresse können nicht berücksichtigt werden.</p>
+    <p class="hint">Adresse eingeben und berechnen lassen. Berechnet werden die ungefähre <strong>Fahrzeit mit dem Auto</strong> (via OSRM-Routing) und eine <strong>ÖV-Beispielverbindung</strong> (via transport.opendata.ch, nächster Schultag, 07:30 Uhr, inkl. geschätztem Fussweg zur Haltestelle, ohne aktuelle Störungen), Die Suche nach "max. Wert" lässt sich auf Fahrzeit Auto, Distanz Auto oder Fahrzeit ÖV einstellen. Alles läuft direkt im Browser über kostenlose öffentliche Dienste. Institutionen ohne hinterlegte Adresse können nicht berücksichtigt werden.</p>
     <div class="row">
       <div class="field">
         <label for="homeAddress">Adresse des Kindes</label>
@@ -528,7 +561,7 @@
 </main>
 
 <footer>
-  Datengrundlage: hochgeladene Excel-Übersicht (Verhalten/Kognition/Körper- und Sinnesbehinderungen) sowie IVSE-Datenbank der SODK in der Zielregion. Adressen teils recherchiert oder manuell nachgetragen — bitte bei Bedarf verifizieren. Luftlinie via OpenStreetMap/Nominatim, Fahrzeit via OSRM-Routing (Schätzung ohne aktuelle Verkehrslage).
+  Datengrundlage: hochgeladene Excel-Übersicht (Verhalten/Kognition/Körper- und Sinnesbehinderungen) sowie IVSE-Datenbank der SODK in der Zielregion. Adressen teils recherchiert oder manuell nachgetragen — bitte bei Bedarf verifizieren. Adressen via swisstopo, Fahrzeit via OSRM/OpenStreetMap (Schätzung ohne aktuelle Verkehrslage), ÖV via transport.opendata.ch.
 </footer>
 
 <script>
@@ -564,14 +597,15 @@
 
 ;
 
-  var GEOCODE_CACHE_KEY = "sonderschulen_geocode_cache_v4";
+  var GEOCODE_CACHE_KEY = "sonderschulen_geocode_cache_v5";
+  try{ localStorage.removeItem("sonderschulen_geocode_cache_v4"); }catch(e){}
 
   // ---------- GIST-ANBINDUNG (gemeinsame Datenquelle) ----------
   // Lesen: immer, für alle, ohne Login — laeuft ueber die oeffentliche "raw"-URL des Gists.
   // Schreiben: optional, nur wenn ein GitHub-Token hinterlegt ist (siehe "Daten verwalten").
   var GIST_ID = "cc00f641aafaf66690c47734ea267a15";
   var GIST_OWNER = "GAEgeler";
-  var GIST_FILENAME = "institutionen.txt";
+  var GIST_FILENAME = "gistfile1.txt";
   var GIST_RAW_URL = "https://gist.githubusercontent.com/" + GIST_OWNER + "/" + GIST_ID + "/raw/" + GIST_FILENAME;
   var GIST_API_URL = "https://api.github.com/gists/" + GIST_ID;
   var GITHUB_TOKEN_KEY = "sonderschulen_github_token";
@@ -614,35 +648,93 @@
   }
   function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
 
-  // Returns {ok:true, coords} on success, or {ok:false, reason, detail} on failure.
-  // reason: "empty" | "network" | "http" | "notfound"
-  async function geocode(addressStr){
-    var key = normAddr(addressStr);
-    if(!key) return {ok:false, reason:"empty"};
-    if(geoCache[key]) return {ok:true, coords: geoCache[key], label: geoCache[key].label || ""};
-    var url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ch,li&q=" + encodeURIComponent(addressStr);
-    var res;
+  // Geokodierung: zuerst der amtliche Schweizer Adressdienst von swisstopo (kennt jede
+  // Hausnummer inkl. PLZ/Ort, kostenlos, ohne Anmeldung). Nur wenn der nichts findet, springt
+  // OpenStreetMap/Nominatim ein.
+  // Rueckgabe: {ok:true, coords, label, approx, plzOk} oder {ok:false, reason, detail}
+  //  approx = nur Ortschaft/PLZ gefunden (keine exakte Hausadresse)
+  //  plzOk  = die gefundene Adresse enthaelt die erwartete PLZ (Schutz vor Verwechslungen)
+  function stripTags(h){ return (h||"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim(); }
+
+  async function geocode(addressStr, expectPlz){
+    var key = normAddr(addressStr) + "|" + (expectPlz||"");
+    if(!normAddr(addressStr)) return {ok:false, reason:"empty"};
+    if(geoCache[key]){
+      var c = geoCache[key];
+      return {ok:true, coords:c, label:c.label||"", approx:!!c.approx, plzOk:c.plzOk!==false};
+    }
+    var found = null, netErr = null;
+    // 1) swisstopo
     try{
-      res = await fetch(url, { headers: { "Accept":"application/json" } });
-    }catch(e){
-      return {ok:false, reason:"network", detail: e.message};
+      var url = "https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=6&sr=4326" +
+                "&origins=address,zipcode,gg25&searchText=" + encodeURIComponent(addressStr);
+      var res = await fetch(url);
+      if(res.ok){
+        var data = await res.json();
+        var list = (data && data.results) ? data.results : [];
+        var pick = null;
+        if(expectPlz){
+          pick = list.find(function(x){ return x.attrs && stripTags(x.attrs.label).indexOf(expectPlz) !== -1; }) || null;
+        }
+        if(!pick) pick = list.find(function(x){ return x.attrs && x.attrs.origin === "address"; }) || list[0] || null;
+        if(pick && pick.attrs && pick.attrs.lat != null){
+          var lbl = stripTags(pick.attrs.label);
+          found = { lat: pick.attrs.lat, lon: pick.attrs.lon, label: lbl,
+                    approx: pick.attrs.origin !== "address",
+                    plzOk: !expectPlz || lbl.indexOf(expectPlz) !== -1 };
+        }
+      } else { netErr = "swisstopo HTTP " + res.status; }
+    }catch(e){ netErr = e.message; }
+    // 2) Notnagel: Nominatim
+    if(!found){
+      try{
+        var url2 = "https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&countrycodes=ch,li&q=" + encodeURIComponent(addressStr);
+        var res2 = await fetch(url2, { headers: { "Accept":"application/json" } });
+        if(!res2.ok) return {ok:false, reason:"http", detail: res2.status};
+        var d2 = await res2.json();
+        if(d2 && d2.length){
+          var lbl2 = d2[0].display_name || "";
+          found = { lat: parseFloat(d2[0].lat), lon: parseFloat(d2[0].lon), label: lbl2,
+                    approx: !(d2[0].address && d2[0].address.house_number),
+                    plzOk: !expectPlz || lbl2.indexOf(expectPlz) !== -1 };
+          await sleep(1100); // Nominatim-Regel: max. 1 Anfrage/Sekunde
+        }
+      }catch(e){ return {ok:false, reason:"network", detail: netErr || e.message}; }
     }
-    if(!res.ok){
-      return {ok:false, reason:"http", detail: res.status};
+    if(!found) return {ok:false, reason:"notfound"};
+    geoCache[key] = found;
+    saveCache(geoCache);
+    return {ok:true, coords:found, label:found.label, approx:found.approx, plzOk:found.plzOk};
+  }
+
+  // Baut aus den Datenfeldern eine saubere Suchadresse ("Strasse Nr, PLZ Ort").
+  // Wichtig: PLZ und Ort immer mitgeben, sonst kann ein gleichnamiger Strassenname
+  // in einem ganz anderen Ort getroffen werden (frueherer Hauptfehler bei den Distanzen).
+  function schoolAddress(r){
+    var street = (r.adresse||"").replace(/,?\s*Postfach\s*\d*/ig,"").replace(/^[,\s]+|[,\s]+$/g,"");
+    var m = /(\b\d{4}\b)\s+([^,]+)$/.exec(street);   // PLZ/Ort steckt schon im Adressfeld
+    var plz = r.plz || "", ort = r.ort || "";
+    if(m){ if(!plz) plz = m[1]; if(!ort) ort = m[2].trim(); street = street.slice(0, m.index).replace(/[,\s]+$/,""); }
+    street = street.replace(/(\d+[a-z]?)\s*[\/\-]\s*\d+[a-z]?/i, "$1");  // "35/37" -> "35"
+    var full = (street ? street + ", " : "") + (plz + " " + ort).trim();
+    return { full: full.trim(), ortOnly: (plz + " " + ort).trim(), plz: plz, hasStreet: !!street };
+  }
+
+  // Geokodiert eine Institution; faellt auf "PLZ Ort" zurueck, wenn die Strasse
+  // nicht eindeutig gefunden wird. Setzt r.lat/lon/_geoLabel/_geoApprox.
+  async function geocodeSchool(r){
+    var a = schoolAddress(r);
+    if(!a.full) return {ok:false, reason:"empty"};
+    var res = await geocode(a.full + ", Schweiz", a.plz);
+    if((!res.ok || !res.plzOk) && a.hasStreet && a.ortOnly){
+      var res2 = await geocode(a.ortOnly + ", Schweiz", a.plz);
+      if(res2.ok){ res = res2; res.approx = true; }
     }
-    var data;
-    try{
-      data = await res.json();
-    }catch(e){
-      return {ok:false, reason:"network", detail: "Antwort konnte nicht gelesen werden"};
+    if(res.ok){
+      r.lat = res.coords.lat; r.lon = res.coords.lon;
+      r._geoLabel = res.label || ""; r._geoApprox = !!res.approx || !res.plzOk;
     }
-    if(data && data.length){
-      var coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon), label: data[0].display_name || "" };
-      geoCache[key] = coords;
-      saveCache(geoCache);
-      return {ok:true, coords: coords, label: coords.label};
-    }
-    return {ok:false, reason:"notfound"};
+    return res;
   }
 
   function geocodeErrorMessage(result){
@@ -653,7 +745,7 @@
         "oder die Datei über einen internen Webserver / SharePoint / Intranet aufrufen statt per Doppelklick.";
     }
     if(result.reason === "http"){
-      return "Der Geokodierungs-Dienst antwortete mit Fehler " + result.detail + ". Bitte kurz warten und erneut versuchen (Nominatim erlaubt max. 1 Anfrage/Sekunde).";
+      return "Der Geokodierungs-Dienst antwortete mit Fehler " + result.detail + ". Bitte kurz warten und erneut versuchen .";
     }
     if(result.reason === "notfound"){
       return "Adresse konnte nicht gefunden werden. Bitte Schreibweise prüfen (z. B. „Bahnhofstrasse 1, 6430 Schwyz“).";
@@ -728,10 +820,9 @@
   }
 
   function toCsv(rows){
-    var header = ["Name","Kanton","Schwerpunkt","IVSE","Angebot","Stufe","Bemerkung","Adresse","PLZ","Ort","Telefon","Website","Email","FreiePlaetze","FreiePlaetze_Datum","FreiePlaetze_Detail","Luftlinie_km","Fahrzeit_Auto_Min","OeV_Min","OeV_Umstiege"];
+    var header = ["Name","Kanton","Schwerpunkt","IVSE","Angebot","Stufe","Bemerkung","Adresse","PLZ","Ort","Telefon","Website","Email","FreiePlaetze","FreiePlaetze_Datum","FreiePlaetze_Detail","Fahrzeit_Auto_Min","OeV_Min","OeV_Umstiege"];
     var lines = [header.join(";")];
     rows.forEach(function(r){
-      var dist = (r._dist!=null && isFinite(r._dist)) ? r._dist.toFixed(1) : "";
       var drive = (r._driveMin!=null) ? Math.round(r._driveMin) : "";
       var pt = (r._ptMin!=null && r._ptMin >= 0) ? Math.round(r._ptMin) : "";
       var ptT = (r._ptTransfers!=null) ? r._ptTransfers : "";
@@ -741,7 +832,7 @@
         r.bemerkung||"", r.adresse||"", r.plz||"", r.ort||"",
         r.telefon||"", r.website||"", r.email||"",
         r.freiePlaetze||"unbekannt", r.freiePlaetzeDatum||"", r.freiePlaetzeDetail||"",
-        dist, drive, pt, ptT
+        drive, pt, ptT
       ].join(";"));
     });
     return lines.join("\n");
@@ -950,14 +1041,43 @@
   }
   window._setSort = setSort; // referenced from inline onclick in the generated table header
 
-  // Basis für den "max. Wert"-Suchfilter. Aktuell deaktiviert: Luftlinie (dist) —
-  // Zeile einkommentieren, um sie in der Auswahl wieder verfügbar zu machen.
+  // Basis für den "max. Wert"-Suchfilter (Luftlinie wurde bewusst entfernt).
   var RADIUS_BASIS = {
     driveMin: { field: "_driveMin", label: "Min. (Auto)" },
     driveKm:  { field: "_driveKm",  label: "km (Auto)" },
     ptMin:    { field: "_ptMin",    label: "Min. (ÖV)" }
-    // dist:  { field: "_dist",     label: "km (Luftlinie)" }
   };
+
+  function buildEditRow(r, cols){
+    var id = r._id;
+    function chk(group, options, current){
+      var all = options.slice();
+      current.forEach(function(c){ if(all.indexOf(c) === -1) all.push(c); });
+      return all.map(function(o){
+        return '<label class="chk"><input type="checkbox" data-grp="'+group+'" value="'+escapeHtml(o)+'"'+(current.indexOf(o)!==-1?' checked':'')+'> '+escapeHtml(o)+'</label>';
+      }).join("");
+    }
+    var spCur = (r.schwerpunkt && r.schwerpunkt !== "Nicht klassifiziert") ? schwerpunktTokens(r) : [];
+    var spAll = SCHWERPUNKTE.filter(function(x){ return x !== "Nicht klassifiziert"; });
+    var kOpts = Object.keys(CANTON_LABELS).map(function(k){
+      return '<option value="'+k+'"'+(k===r.kanton?' selected':'')+'>'+k+'</option>';
+    }).join("");
+    if(!CANTON_LABELS[r.kanton]) kOpts = '<option value="'+escapeHtml(r.kanton)+'" selected>'+escapeHtml(r.kanton)+'</option>' + kOpts;
+    return '<tr class="edit-row" data-edit-for="'+id+'"><td colspan="'+cols+'">' +
+      '<div class="edit-grid">' +
+        '<div><label>Name</label><input type="text" data-f="name" value="'+escapeHtml(r.name)+'"></div>' +
+        '<div><label>Kanton</label><select data-f="kanton">'+kOpts+'</select></div>' +
+        '<div><label>Telefon</label><input type="text" data-f="telefon" value="'+escapeHtml(r.telefon)+'"></div>' +
+        '<div><label>Website</label><input type="text" data-f="website" value="'+escapeHtml(r.website)+'"></div>' +
+        '<div><label>E-Mail</label><input type="text" data-f="email" value="'+escapeHtml(r.email)+'"></div>' +
+        '<div><label>Schwerpunkt</label>'+chk("sp", spAll, spCur)+'<input type="text" data-f="spExtra" placeholder="weiterer Schwerpunkt (optional)" style="margin-top:4px;"></div>' +
+        '<div><label>Angebot</label>'+chk("ang", ANGEBOT_OPTIONS, r.angebot||[])+'</div>' +
+        '<div><label>Stufe</label>'+chk("stu", STUFE_OPTIONS, r.stufe||[])+'</div>' +
+        '<div><label>IVSE-anerkannt</label><label class="chk"><input type="checkbox" data-f="ivse"'+(r.ivse?' checked':'')+'> ja, IVSE-anerkannt</label></div>' +
+      '</div>' +
+      '<div style="margin-top:12px;"><button type="button" class="edit-save" data-id="'+id+'">Speichern</button> <button type="button" class="secondary edit-cancel" data-id="'+id+'">Abbrechen</button></div>' +
+    '</td></tr>';
+  }
 
   function render(){
     document.getElementById("dataCount").textContent = schools.length;
@@ -967,14 +1087,6 @@
     var basisKey = document.getElementById("radiusBasis").value;
     var basis = RADIUS_BASIS[basisKey] || RADIUS_BASIS.driveMin;
     var hasRadius = homeCoords && !isNaN(radiusVal) && radiusVal > 0;
-
-    filtered.forEach(function(r){
-      if(homeCoords && r.lat!=null && r.lon!=null){
-        r._dist = haversine(homeCoords.lat, homeCoords.lon, r.lat, r.lon);
-      } else {
-        r._dist = null;
-      }
-    });
 
     if(hasRadius){
       filtered = filtered.filter(function(r){
@@ -991,8 +1103,8 @@
       });
     } else if(homeCoords){
       filtered.sort(function(a,b){
-        var da = (a._dist==null) ? Infinity : a._dist;
-        var db = (b._dist==null) ? Infinity : b._dist;
+        var da = (a._driveMin==null) ? Infinity : a._driveMin;
+        var db = (b._driveMin==null) ? Infinity : b._driveMin;
         return da - db;
       });
     } else {
@@ -1020,7 +1132,7 @@
 
     var html = '<table><thead><tr>' +
       th('Institution','name') + '<th>Freie Plätze</th>' + th('Kanton','kanton') + '<th>Schwerpunkt</th><th>Angebot</th><th>Stufe</th><th>IVSE</th><th>Kontakt</th><th>Adresse</th><th>Bemerkung</th>' +
-      (homeCoords ? th('Luftlinie','dist') + th('Fahrzeit (Auto)','drive') + th('ÖV (Bahnhof–Bahnhof)','pt') : '') +
+      (homeCoords ? th('Fahrzeit (Auto)','drive') + th('ÖV (Haustür–Haustür, ca.)','pt') : '') +
       '</tr></thead><tbody>';
 
     filtered.forEach(function(r){
@@ -1069,30 +1181,30 @@
       }
       var kontaktCell = '<div class="kontakt-cell">'+kontaktParts.join("")+'</div>';
 
-      var luftCell = "", fahrCell = "", ptCell = "";
+      var fahrCell = "", ptCell = "";
       if(homeCoords){
-        if(r._dist!=null){
-          luftCell = '<span class="dist">'+r._dist.toFixed(1)+' km</span>';
-        } else if(!r.adresse){
-          luftCell = '<span class="dist missing">Adresse fehlt</span>';
-        } else {
-          luftCell = '<span class="dist pending">wird geokodiert…</span>';
-        }
+        var gm = (r.lat!=null && r.lon!=null) ?
+          'https://www.google.com/maps/dir/?api=1&origin='+homeCoords.lat+','+homeCoords.lon+'&destination='+r.lat+','+r.lon : "";
+        var gmDrive = gm ? ' <a class="gm-link" href="'+gm+'&travelmode=driving" target="_blank" rel="noopener" title="Zur Kontrolle in Google Maps öffnen">↗</a>' : '';
+        var gmPt = gm ? ' <a class="gm-link" href="'+gm+'&travelmode=transit" target="_blank" rel="noopener" title="Zur Kontrolle in Google Maps öffnen">↗</a>' : '';
+        var approxHtml = r._geoApprox ? ' <span class="warn-flag" title="Nur Ort/PLZ gefunden, nicht die genaue Hausadresse — Wert ist ungefähr.">≈</span>' : '';
         if(r._driveMin!=null){
-          var driveWarnHtml = r._driveWarn ? ' <span class="warn-flag" title="Fahrstrecke wirkt im Vergleich zur Luftlinie unplausibel lang — Adresse/Koordinaten prüfen (Distanz berechnen zeigt die aufgelöste Heimatadresse; bei der Institution steht die aufgelöste Adresse im Tooltip auf dem Adressfeld).">⚠️</span>' : '';
-          fahrCell = '<span class="dist">'+Math.round(r._driveMin)+' Min. ('+r._driveKm.toFixed(0)+' km)</span>'+driveWarnHtml;
-        } else if(r._dist!=null){
+          var driveWarnHtml = r._driveWarn ? ' <span class="warn-flag" title="Fahrstrecke wirkt unplausibel lang — Adresse prüfen (Tooltip auf dem Adressfeld zeigt, wie sie erkannt wurde).">⚠️</span>' : '';
+          fahrCell = '<span class="dist">'+Math.round(r._driveMin)+' Min. ('+r._driveKm.toFixed(0)+' km)</span>'+approxHtml+driveWarnHtml+gmDrive;
+        } else if(r.lat!=null){
           fahrCell = '<span class="dist pending">wird berechnet…</span>';
+        } else if(!r.adresse && !r.plz && !r.ort){
+          fahrCell = '<span class="dist missing">Adresse fehlt</span>';
         } else {
           fahrCell = '<span class="dist pending">–</span>';
         }
         if(r._ptMin!=null && r._ptMin >= 0){
-          var ptWarnHtml = r._ptWarn ? ' <span class="warn-flag" title="Nächstgelegene Haltestelle liegt sehr weit vom Punkt entfernt — deutet auf falsch aufgelöste Adresse hin.">⚠️</span>' : '';
-          var ptStationsTitle = (r._ptFrom && r._ptTo) ? ' title="'+escapeHtml(r._ptFrom)+' → '+escapeHtml(r._ptTo)+'"' : '';
-          ptCell = '<span class="dist"'+ptStationsTitle+'>'+Math.round(r._ptMin)+' Min.'+(r._ptTransfers!=null ? ' ('+r._ptTransfers+'x umsteigen)' : '')+'</span>'+ptWarnHtml;
+          var ptWarnHtml = r._ptWarn ? ' <span class="warn-flag" title="Nächstgelegene Haltestelle liegt sehr weit weg — Adresse prüfen.">⚠️</span>' : '';
+          var ptTitle = (r._ptFrom && r._ptTo) ? ' title="'+escapeHtml(r._ptFrom)+' → '+escapeHtml(r._ptTo)+' (Fahrt '+Math.round(r._ptRide)+' Min. + ca. '+Math.round(r._ptWalk)+' Min. Fussweg)"' : '';
+          ptCell = '<span class="dist"'+ptTitle+'>'+Math.round(r._ptMin)+' Min.'+(r._ptTransfers!=null ? ' ('+r._ptTransfers+'x umst.)' : '')+'</span>'+approxHtml+ptWarnHtml+gmPt;
         } else if(r._ptMin === -1){
-          ptCell = '<span class="dist missing">keine Verbindung gefunden</span>';
-        } else if(r._dist!=null){
+          ptCell = '<span class="dist missing">keine Verbindung gefunden</span>'+gmPt;
+        } else if(r.lat!=null){
           ptCell = '<span class="dist pending">wird berechnet…</span>';
         } else {
           ptCell = '<span class="dist pending">–</span>';
@@ -1125,8 +1237,9 @@
           '<div class="plaetze-detail"><input type="text" data-id="'+rowId+'" class="plaetzeDetailInput" placeholder="'+escapeHtml(DETAIL_PLACEHOLDER[fpStatus]||"Zusatzinfo …")+'" value="'+escapeHtml(fpDetail)+'"></div>'
           : '');
 
+      var editHtml = r._edit ? buildEditRow(r, homeCoords ? 12 : 10) : '';
       html += '<tr>' +
-        '<td class="name-cell">'+escapeHtml(r.name)+(r.source==="ivse" ? '<br><span class="source-tag">IVSE-Datenbank</span>' : '')+'</td>' +
+        '<td class="name-cell">'+escapeHtml(r.name)+(r.source==="ivse" ? '<br><span class="source-tag">IVSE-Datenbank</span>' : '')+'<br><button type="button" class="edit-btn" data-id="'+rowId+'" title="Name, Kanton, Schwerpunkt, Stufe, Kontakt usw. ändern">✎ Bearbeiten</button><button type="button" class="rm-btn" data-id="'+rowId+'" title="Diese Institution aus der gemeinsamen Liste löschen">Entfernen</button></td>' +
         '<td class="plaetze-cell">'+plaetzeCell+'</td>' +
         '<td><span class="kanton-pill-badge">'+escapeHtml(r.kanton)+'</span></td>' +
         '<td>'+spBadges+'</td>' +
@@ -1136,8 +1249,8 @@
         '<td>'+kontaktCell+'</td>' +
         '<td class="addr-cell">'+addrCell+'</td>' +
         '<td class="bemerkung-cell"><textarea class="bemerkungInput" data-id="'+rowId+'" placeholder="Bemerkung ergänzen…">'+escapeHtml(r.bemerkung||"")+'</textarea></td>' +
-        (homeCoords ? '<td>'+luftCell+'</td><td>'+fahrCell+'</td><td>'+ptCell+'</td>' : '') +
-        '</tr>';
+        (homeCoords ? '<td>'+fahrCell+'</td><td>'+ptCell+'</td>' : '') +
+        '</tr>' + editHtml;
     });
     html += '</tbody></table>';
     wrap.innerHTML = html;
@@ -1147,13 +1260,71 @@
         var id = e.target.getAttribute("data-id");
         var row = schools.find(function(s){ return s._id === id; });
         if(!row) return;
-        row.adresse = e.target.value.trim();
-        row.plz = ""; row.ort = "";
-        row.lat = null; row.lon = null;
+        var inp = e.target.value.trim();
+        var mm = /^(.*?)[,\s]+(\d{4})\s+(.+)$/.exec(inp);
+        if(mm){ row.adresse = mm[1].trim(); row.plz = mm[2]; row.ort = mm[3].trim(); }
+        else { row.adresse = inp; row.plz = ""; row.ort = ""; }
+        row.lat = null; row.lon = null; row._geoApprox = false;
         row._driveMin = null; row._driveKm = null; row._driveWarn = false;
         row._ptMin = null; row._ptTransfers = null; row._ptWarn = false;
         row._geoLabel = "";
         setDistStatus("Adresse für „"+row.name+"“ gespeichert. Klicke erneut auf „Distanz berechnen“.", "ok");
+        saveToGist();
+      });
+    });
+
+    wrap.querySelectorAll(".edit-btn").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        var row = schools.find(function(s){ return s._id === e.target.getAttribute("data-id"); });
+        if(!row) return;
+        row._edit = !row._edit;
+        render();
+      });
+    });
+    wrap.querySelectorAll(".edit-cancel").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        var row = schools.find(function(s){ return s._id === e.target.getAttribute("data-id"); });
+        if(row){ row._edit = false; render(); }
+      });
+    });
+    wrap.querySelectorAll(".edit-save").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        var id = e.target.getAttribute("data-id");
+        var row = schools.find(function(s){ return s._id === id; });
+        var box = wrap.querySelector('tr[data-edit-for="'+id+'"]');
+        if(!row || !box) return;
+        function f(n){ return box.querySelector('[data-f="'+n+'"]'); }
+        function checked(g){ return Array.prototype.map.call(box.querySelectorAll('input[data-grp="'+g+'"]:checked'), function(i){ return i.value; }); }
+        var name = f("name").value.trim();
+        if(!name){ alert("Der Name darf nicht leer sein."); return; }
+        row.name = name;
+        row.kanton = f("kanton").value;
+        row.telefon = f("telefon").value.trim();
+        row.website = f("website").value.trim();
+        row.email = f("email").value.trim();
+        row.ivse = f("ivse").checked;
+        var sp = checked("sp"), extra = f("spExtra").value.trim();
+        if(extra) sp.push(extra);
+        row.schwerpunkt = sp.join(", ");
+        if(!row.schwerpunkt) row.schwerpunkt = "Nicht klassifiziert";
+        row.angebot = checked("ang");
+        row.stufe = checked("stu");
+        row._edit = false;
+        rebuildSchwerpunktPills();
+        render();
+        saveToGist();
+      });
+    });
+
+    wrap.querySelectorAll(".rm-btn").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        var id = e.target.getAttribute("data-id");
+        var row = schools.find(function(s){ return s._id === id; });
+        if(!row) return;
+        if(!confirm("„"+row.name+"“ wirklich für alle aus der Liste löschen?")) return;
+        schools = schools.filter(function(s){ return s._id !== id; });
+        rebuildSchwerpunktPills();
+        render();
         saveToGist();
       });
     });
@@ -1406,10 +1577,12 @@
       var m = /(\d+)d(\d+):(\d+):(\d+)/.exec(c.duration || "");
       var minutes = m ? (parseInt(m[1])*24*60 + parseInt(m[2])*60 + parseInt(m[3])) : null;
       if(minutes==null) return {ok:false, reason:"notfound"};
+      // Fussweg zur/von der Haltestelle: Luftlinie x 1.3, 5 km/h
+      var walkMin = ((fromStation.walkKm||0) + (toStation.walkKm||0)) * 1.3 / 5 * 60;
       var suspicious = (fromStation.walkKm!=null && fromStation.walkKm > IMPLAUSIBLE_WALK_KM) ||
                         (toStation.walkKm!=null && toStation.walkKm > IMPLAUSIBLE_WALK_KM);
       return {
-        ok:true, min: minutes, transfers: c.transfers,
+        ok:true, min: minutes + walkMin, ride: minutes, walk: walkMin, transfers: c.transfers,
         fromStation: fromStation.name, toStation: toStation.name,
         fromWalkKm: fromStation.walkKm, toWalkKm: toStation.walkKm,
         suspicious: suspicious
@@ -1440,7 +1613,8 @@
     showCancelButton(true);
     setDistStatus("Adresse wird geokodiert …", "");
 
-    var homeResult = await geocode(addr + ", Schweiz");
+    var hm = /\b(\d{4})\b/.exec(addr);
+    var homeResult = await geocode(addr + ", Schweiz", hm ? hm[1] : "");
     if(!homeResult.ok){
       setDistStatus(geocodeErrorMessage(homeResult), "err");
       btn.disabled = false;
@@ -1448,7 +1622,7 @@
       return;
     }
     homeCoords = homeResult.coords;
-    homeCoordsLabel = homeResult.label || "";
+    homeCoordsLabel = (homeResult.label || "") + (homeResult.approx ? "  (≈ nur Ortschaft gefunden – bitte Strasse und Hausnummer prüfen)" : "");
     render();
     updateHomeLabel();
 
@@ -1456,18 +1630,16 @@
     // filter choices and keeps load on the free public services reasonable.
     var targets = schools.filter(matchesFilters);
 
-    // Step 1: geocode any missing school addresses (Luftlinie basis)
-    var toGeocode = targets.filter(function(r){ return r.adresse && (r.lat==null || r.lon==null); });
+    // Step 1: Schuladressen geokodieren (swisstopo, mit PLZ/Ort)
+    var toGeocode = targets.filter(function(r){ return (r.adresse||r.plz||r.ort) && (r.lat==null || r.lon==null); });
     var geoFailCount = 0, geoFailMsg = "";
     for(var i=0;i<toGeocode.length;i++){
       if(distCancelled) break;
-      var r = toGeocode[i];
-      var res2 = await geocode(r.adresse + ", Schweiz");
-      if(res2.ok){ r.lat = res2.coords.lat; r.lon = res2.coords.lon; r._geoLabel = res2.label || ""; }
-      else { geoFailCount++; geoFailMsg = geocodeErrorMessage(res2); }
+      var res2 = await geocodeSchool(toGeocode[i]);
+      if(!res2.ok){ geoFailCount++; geoFailMsg = geocodeErrorMessage(res2); }
       render();
-      setDistStatus("Geokodiere Schuladressen … (" + (i+1) + "/" + toGeocode.length + ")", "");
-      if(i < toGeocode.length-1) await sleep(1100);
+      setDistStatus("Suche Schuladressen … (" + (i+1) + "/" + toGeocode.length + ")", "");
+      await sleep(120);
     }
 
     // Step 2: driving time/distance for schools that now have coordinates
@@ -1482,11 +1654,11 @@
           // Plausibilitaets-Check: Fahrstrecke deutlich >> Luftlinie deutet meist auf
           // eine falsch aufgeloeste Adresse hin, nicht auf einen echten Umweg.
           var luft = (homeCoords && r2.lat!=null) ? haversine(homeCoords.lat, homeCoords.lon, r2.lat, r2.lon) : null;
-          r2._driveWarn = (luft!=null && luft > 3 && routeRes.km > luft * 2.2);
+          r2._driveWarn = (luft!=null && luft > 3 && routeRes.km > luft * 2.5);
         }
         render();
         setDistStatus("Berechne Fahrzeit (Auto) … (" + (j+1) + "/" + toRoute.length + ")", "");
-        if(j < toRoute.length-1) await sleep(600);
+        if(j < toRoute.length-1) await sleep(300);
       }
     }
 
@@ -1498,7 +1670,7 @@
         var r3 = toTransit[k];
         var ptRes = await publicTransitRoute(homeCoords.lat, homeCoords.lon, r3.lat, r3.lon);
         if(ptRes.ok){
-          r3._ptMin = ptRes.min; r3._ptTransfers = ptRes.transfers;
+          r3._ptMin = ptRes.min; r3._ptTransfers = ptRes.transfers; r3._ptRide = ptRes.ride; r3._ptWalk = ptRes.walk;
           r3._ptWarn = ptRes.suspicious;
           r3._ptFrom = ptRes.fromStation; r3._ptTo = ptRes.toStation;
         }
@@ -1517,7 +1689,7 @@
     } else if(geoFailCount > 0){
       setDistStatus("Fertig — " + geoFailCount + " Adresse(n) konnten nicht gefunden werden. " + geoFailMsg, "ok");
     } else {
-      setDistStatus("Fertig. Luftlinie via OpenStreetMap/Nominatim, Fahrzeit via OSRM (Auto), ÖV via transport.opendata.ch (Bahnhof–Bahnhof, Beispielverbindung nächster Schultag 07:30, ohne aktuelle Störungen).", "ok");
+      setDistStatus("Fertig. Adressen via swisstopo, Auto via OSRM (OpenStreetMap, ohne Verkehr), ÖV via transport.opendata.ch (nächster Schultag 07:30, inkl. geschätztem Fussweg). Mit ↗ lässt sich jede Zeile in Google Maps gegenprüfen.", "ok");
     }
   });
 
@@ -1526,8 +1698,8 @@
     saveCache(geoCache);
     // Auch alle bereits berechneten Distanz-/Fahrzeit-/OeV-Werte im aktuellen Speicher verwerfen
     schools.forEach(function(r){
-      r.lat = null; r.lon = null; r._geoLabel = "";
-      r._dist = null; r._driveMin = null; r._driveKm = null; r._driveWarn = false;
+      r.lat = null; r.lon = null; r._geoLabel = ""; r._geoApprox = false;
+      r._driveMin = null; r._driveKm = null; r._driveWarn = false;
       r._ptMin = null; r._ptTransfers = null; r._ptWarn = false;
     });
     homeCoords = null; homeCoordsLabel = "";
@@ -1622,6 +1794,35 @@
     var stamp = now.toLocaleTimeString("de-CH", {hour:"2-digit", minute:"2-digit"});
     setSyncStatus("Änderung gespeichert in Gist ✓ (" + stamp + ") — für alle sichtbar.", "ok");
   }
+
+
+  // ---------- NEUE INSTITUTION ----------
+  (function(){
+    var sel = document.getElementById("niKanton");
+    Object.keys(CANTON_LABELS).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=k; sel.appendChild(o); });
+    sel.value = "SZ";
+    document.getElementById("btnAddInst").addEventListener("click", function(){
+      var st = document.getElementById("niStatus");
+      var name = document.getElementById("niName").value.trim();
+      if(!name){ st.textContent = "Bitte einen Namen eingeben."; st.className="status-line err"; return; }
+      if(schools.some(function(x){ return normAddr(x.name) === normAddr(name); })){
+        st.textContent = "Diese Institution gibt es bereits in der Liste."; st.className="status-line err"; return;
+      }
+      addRows([{
+        name: name, kanton: sel.value,
+        schwerpunkt: document.getElementById("niSchwerpunkt").value.trim(),
+        ivse: false, angebot: [], stufe: [], bemerkung: "",
+        adresse: document.getElementById("niAdresse").value.trim(),
+        plz: document.getElementById("niPlz").value.trim(),
+        ort: document.getElementById("niOrt").value.trim(),
+        telefon: document.getElementById("niTel").value.trim(),
+        website: document.getElementById("niWeb").value.trim(), email: ""
+      }], false);
+      saveToGist();
+      ["niName","niAdresse","niPlz","niOrt","niTel","niWeb","niSchwerpunkt"].forEach(function(id){ document.getElementById(id).value=""; });
+      st.textContent = "„"+name+"“ hinzugefügt."; st.className="status-line ok";
+    });
+  })();
 
   // ---------- INIT ----------
   buildKantonDropdown();
