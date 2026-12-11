@@ -273,11 +273,12 @@
     box-shadow:2px 0 4px rgba(0,0,0,.06);
   }
   tbody tr:hover .name-cell{background:#faf7f0;}
-  .bemerkung-cell{color:var(--ink-soft);font-size:12.5px;max-width:150px;}
+  .bemerkung-cell{color:var(--ink-soft);font-size:12.5px;min-width:230px;width:230px;padding-left:16px;}
+  .dist-cell{min-width:130px;padding-right:16px;}
   .bemerkungInput{
     font-size:12.5px;font-family:inherit;color:var(--ink);
     padding:6px 8px;border:1px solid var(--line);border-radius:3px;
-    background:#fdfcfa;min-width:180px;min-height:44px;resize:vertical;
+    background:#fdfcfa;width:100%;box-sizing:border-box;min-height:44px;resize:vertical;
   }
   .plaetze-cell{min-width:150px;}
   .plaetze-select{
@@ -1131,9 +1132,9 @@
     }
 
     var html = '<table><thead><tr>' +
-      th('Institution','name') + '<th>Freie Plätze</th>' + th('Kanton','kanton') + '<th>Schwerpunkt</th><th>Angebot</th><th>Stufe</th><th>IVSE</th><th>Kontakt</th><th>Adresse</th><th>Bemerkung</th>' +
+      th('Institution','name') + '<th>Freie Plätze</th>' + th('Kanton','kanton') + '<th>Schwerpunkt</th><th>Angebot</th><th>Stufe</th><th>IVSE</th><th>Kontakt</th><th>Adresse</th>' +
       (homeCoords ? th('Fahrzeit (Auto)','drive') + th('ÖV (Haustür–Haustür, ca.)','pt') : '') +
-      '</tr></thead><tbody>';
+      '<th>Bemerkung</th></tr></thead><tbody>';
 
     filtered.forEach(function(r){
       var spTokens = schwerpunktTokens(r);
@@ -1248,8 +1249,8 @@
         '<td>'+ivseCell+'</td>' +
         '<td>'+kontaktCell+'</td>' +
         '<td class="addr-cell">'+addrCell+'</td>' +
+        (homeCoords ? '<td class="dist-cell">'+fahrCell+'</td><td class="dist-cell">'+ptCell+'</td>' : '') +
         '<td class="bemerkung-cell"><textarea class="bemerkungInput" data-id="'+rowId+'" placeholder="Bemerkung ergänzen…">'+escapeHtml(r.bemerkung||"")+'</textarea></td>' +
-        (homeCoords ? '<td>'+fahrCell+'</td><td>'+ptCell+'</td>' : '') +
         '</tr>' + editHtml;
     });
     html += '</tbody></table>';
