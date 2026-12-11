@@ -338,6 +338,11 @@
   .warn-flag{cursor:help;}
   .gm-link{font-size:12px;text-decoration:none;color:var(--ink-soft);}
   .gm-link:hover{color:var(--red);}
+  body:not(.is-admin) .admin-only{display:none !important;}
+  body.is-admin .non-admin-only{display:none !important;}
+  .admin-banner{font-size:13px;color:var(--ink-soft);}
+  body.is-admin .admin-banner{color:var(--green);font-weight:700;}
+  input.addrInput[readonly]{background:#f3f1ea;color:var(--ink-soft);cursor:not-allowed;}
   .edit-btn{margin-top:6px;margin-right:4px;font-size:11px;padding:2px 8px;background:none;color:var(--ink-soft);border:1px solid var(--line);}
   .edit-btn:hover{background:#eef4f1;color:var(--green);}
   tr.edit-row td{background:#fffaf0;border-top:2px solid var(--red);padding:14px 16px;white-space:normal;}
@@ -408,8 +413,19 @@
     <h2><span class="num">1</span>Datengrundlage</h2>
     <p class="hint">Aktuell geladen: <strong id="dataCount">–</strong> Institutionen — deine kuratierte Excel-Liste (Verhalten/Kognition/Körper- und Sinnesbehinderungen) plus IVSE-Bereich-A/D-Einrichtungen der Zielregion. Fehlende Adressen kannst du direkt in der Ergebnistabelle nachtragen.</p>
 
-    <p class="subtle-label">Gemeinsame Datenquelle (GitHub Gist)</p>
-    <p class="hint" style="margin-bottom:8px;">Diese Seite lädt beim Öffnen automatisch den neusten gemeinsamen Stand. Änderungen (Adresse, Freie Plätze) werden automatisch zurückgespeichert — <strong>aber nur, wenn unten ein GitHub-Token hinterlegt ist</strong>. Ohne Token bleiben Änderungen nur lokal in diesem Browser.</p>
+    <p class="subtle-label">Admin-Bereich</p>
+    <div class="import-row">
+      <span class="admin-banner" id="adminStateLabel">🔒 Angaben zu den Institutionen (Name, Kanton, Schwerpunkt, Kontakt, Adresse, Löschen, Import) sind gesperrt. Änderungen nur über die Administration.</span>
+    </div>
+    <div class="import-row">
+      <input type="password" id="adminCodeInput" class="non-admin-only" placeholder="Admin-Code" style="max-width:220px;" autocomplete="off">
+      <button id="btnAdminUnlock" class="secondary non-admin-only">Entsperren</button>
+      <button id="btnAdminLock" class="secondary admin-only">Wieder sperren</button>
+      <span class="status-line" id="adminStatus"></span>
+    </div>
+
+    <p class="subtle-label" style="margin-top:14px;">Gemeinsame Datenquelle (GitHub Gist)</p>
+    <p class="hint" style="margin-bottom:8px;">Diese Seite lädt beim Öffnen automatisch den neusten gemeinsamen Stand. Änderungen (Freie Plätze, Bemerkung) werden automatisch zurückgespeichert — <strong>aber nur, wenn unten ein GitHub-Token hinterlegt ist</strong>. Ohne Token bleiben Änderungen nur lokal in diesem Browser.</p>
     <div class="import-row">
       <input type="password" id="githubTokenInput" placeholder="GitHub-Token (nur Berechtigung 'gist') — optional, für Schreibzugriff" style="max-width:420px;">
       <button id="btnSaveToken" class="secondary">Token speichern</button>
@@ -418,9 +434,9 @@
     <p class="status-line" id="syncStatus"></p>
 
     <div class="import-row" style="margin-top:14px;">
-      <button id="btnLoadStarter" class="secondary">Eingebetteten Startstand neu laden (Fallback, ohne Gist)</button>
-      <button id="btnClear" class="secondary">Liste leeren</button>
-      <label style="margin:0;">
+      <button id="btnLoadStarter" class="secondary admin-only">Eingebetteten Startstand neu laden (Fallback, ohne Gist)</button>
+      <button id="btnClear" class="secondary admin-only">Liste leeren</button>
+      <label style="margin:0;" class="admin-only">
         <span style="display:inline-block;background:var(--ink);color:#fff;padding:9px 16px;border-radius:3px;font-size:13.5px;font-weight:600;cursor:pointer;">Datei wählen (.csv)
           <input type="file" id="fileInput" accept=".csv,.txt" style="display:none;">
         </span>
@@ -428,9 +444,9 @@
       <button id="btnExportCsv" class="secondary">Aktuelle Liste als CSV exportieren</button>
     </div>
 
-    <p class="subtle-label" style="margin-top:14px;">Oder Zeilen direkt einfügen</p>
-    <textarea id="pasteArea" placeholder="Name;Kanton;Schwerpunkt;IVSE;Angebot;Stufe;Bemerkung;Adresse;PLZ;Ort;Telefon;Website;Email"></textarea>
-    <div class="import-row">
+    <p class="subtle-label admin-only" style="margin-top:14px;">Oder Zeilen direkt einfügen</p>
+    <textarea id="pasteArea" class="admin-only" placeholder="Name;Kanton;Schwerpunkt;IVSE;Angebot;Stufe;Bemerkung;Adresse;PLZ;Ort;Telefon;Website;Email"></textarea>
+    <div class="import-row admin-only">
       <button id="btnAppendPaste">Zeilen hinzufügen</button>
       <button id="btnReplacePaste" class="secondary">Liste durch Einfügung ersetzen (auch in Gist speichern, falls Token gesetzt)</button>
     </div>
@@ -442,7 +458,7 @@
   <section class="panel">
     <details id="addInstDetails">
       <summary style="cursor:pointer;font-weight:700;">＋ Neue Institution hinzufügen</summary>
-      <p class="hint" style="margin-top:10px;">Nur Name und Kanton sind Pflicht. Alles andere kann später direkt in der Tabelle ergänzt werden. Wird sofort für alle gespeichert (sofern der Schlüssel hinterlegt ist).</p>
+      <p class="hint" style="margin-top:10px;">Nur Name und Kanton sind Pflicht. Bitte möglichst alle Angaben gleich ausfüllen: Spätere Änderungen an Institutionen macht die Administration (Schwerpunkt, Angebot und Stufe werden dort ergänzt). Wird sofort für alle gespeichert (sofern der Schlüssel hinterlegt ist).</p>
       <div class="import-row">
         <input type="text" id="niName" placeholder="Name der Institution *" style="flex:2 1 260px;">
         <select id="niKanton" style="flex:0 0 90px;"></select>
@@ -563,6 +579,7 @@
 
 <footer>
   Datengrundlage: hochgeladene Excel-Übersicht (Verhalten/Kognition/Körper- und Sinnesbehinderungen) sowie IVSE-Datenbank der SODK in der Zielregion. Adressen teils recherchiert oder manuell nachgetragen — bitte bei Bedarf verifizieren. Adressen via swisstopo, Fahrzeit via OSRM/OpenStreetMap (Schätzung ohne aktuelle Verkehrslage), ÖV via transport.opendata.ch.
+  <br>Version 1.0 · Dezember 2026
 </footer>
 
 <script>
@@ -906,10 +923,19 @@
   }
 
   // ---------- KANTON DROPDOWN ----------
+  // Kantone, die tatsächlich in den Daten vorkommen (nur diese erscheinen in der Auswahl)
+  function presentCantons(){
+    var seen = {};
+    schools.forEach(function(r){ if(r.kanton) seen[r.kanton] = true; });
+    return Object.keys(seen);
+  }
+  function cantonName(code){ return CANTON_LABELS[code] || code; }
+
   function updateKantonToggleLabel(){
-    var selected = Object.keys(activeKantone).filter(function(k){ return activeKantone[k]; });
+    var present = presentCantons();
+    var selected = present.filter(function(k){ return activeKantone[k]; });
     var label;
-    if(selected.length === Object.keys(CANTON_LABELS).length){
+    if(present.length > 0 && selected.length === present.length){
       label = "Alle Kantone";
     } else if(selected.length === 0){
       label = "Kein Kanton gewählt";
@@ -924,6 +950,8 @@
   function buildKantonDropdown(){
     var regionWrap = document.getElementById("kantonChecksRegion");
     var otherWrap = document.getElementById("kantonChecksOther");
+    var present = presentCantons();
+    present.forEach(function(k){ if(activeKantone[k] === undefined) activeKantone[k] = true; });
     regionWrap.innerHTML = "";
     otherWrap.innerHTML = "";
 
@@ -939,13 +967,14 @@
         render();
       });
       lbl.appendChild(cb);
-      lbl.appendChild(document.createTextNode(" " + code + " — " + CANTON_LABELS[code]));
+      lbl.appendChild(document.createTextNode(" " + code + (CANTON_LABELS[code] ? " — " + CANTON_LABELS[code] : "")));
       return lbl;
     }
 
-    TARGET_CANTONS.forEach(function(code){ regionWrap.appendChild(makeCheck(code, true)); });
-    var others = Object.keys(CANTON_LABELS).filter(function(c){ return TARGET_CANTONS.indexOf(c)===-1; });
-    others.sort(function(a,b){ return CANTON_LABELS[a].localeCompare(CANTON_LABELS[b]); });
+    TARGET_CANTONS.filter(function(c){ return present.indexOf(c) !== -1; })
+      .forEach(function(code){ regionWrap.appendChild(makeCheck(code, true)); });
+    var others = present.filter(function(c){ return TARGET_CANTONS.indexOf(c)===-1; });
+    others.sort(function(a,b){ return cantonName(a).localeCompare(cantonName(b)); });
     others.forEach(function(code){ otherWrap.appendChild(makeCheck(code, false)); });
 
     updateKantonToggleLabel();
@@ -975,7 +1004,7 @@
     render();
   });
   document.getElementById("btnAllCantons").addEventListener("click", function(){
-    Object.keys(CANTON_LABELS).forEach(function(k){ activeKantone[k] = true; });
+    Object.keys(CANTON_LABELS).concat(presentCantons()).forEach(function(k){ activeKantone[k] = true; });
     buildKantonDropdown();
     render();
   });
@@ -1080,7 +1109,11 @@
     '</td></tr>';
   }
 
+  var lastCantonKey = null;
   function render(){
+    // Kantonsauswahl neu aufbauen, sobald sich die vorhandenen Kantone ändern (z. B. neue Institution)
+    var ck = presentCantons().sort().join(",");
+    if(ck !== lastCantonKey){ lastCantonKey = ck; buildKantonDropdown(); }
     document.getElementById("dataCount").textContent = schools.length;
     var filtered = schools.filter(matchesFilters);
 
@@ -1154,7 +1187,8 @@
       var addrVal = [r.adresse, r.plz, r.ort].filter(Boolean).join(", ");
       var rowId = r._id;
       var addrTitle = r._geoLabel ? ' title="Aufgelöst als: '+escapeHtml(r._geoLabel)+'"' : '';
-      var addrCell = '<input type="text" data-id="'+rowId+'" class="addrInput" placeholder="Strasse Nr., PLZ Ort" value="'+escapeHtml(addrVal)+'"'+addrTitle+'>';
+      var addrLocked = !isAdmin && !!addrVal;
+      var addrCell = '<input type="text" data-id="'+rowId+'" class="addrInput" placeholder="Strasse Nr., PLZ Ort" value="'+escapeHtml(addrVal)+'"'+addrTitle+(addrLocked ? ' readonly title="Nur die Administration ändert bestehende Adressen"' : '')+'>';
 
       // Kontakt: Telefon bevorzugt, sonst Website-Link, sonst Google-Suche als Fallback
       var kontaktParts = [];
@@ -1238,9 +1272,9 @@
           '<div class="plaetze-detail"><input type="text" data-id="'+rowId+'" class="plaetzeDetailInput" placeholder="'+escapeHtml(DETAIL_PLACEHOLDER[fpStatus]||"Zusatzinfo …")+'" value="'+escapeHtml(fpDetail)+'"></div>'
           : '');
 
-      var editHtml = r._edit ? buildEditRow(r, homeCoords ? 12 : 10) : '';
+      var editHtml = (r._edit && isAdmin) ? buildEditRow(r, homeCoords ? 12 : 10) : '';
       html += '<tr>' +
-        '<td class="name-cell">'+escapeHtml(r.name)+(r.source==="ivse" ? '<br><span class="source-tag">IVSE-Datenbank</span>' : '')+'<br><button type="button" class="edit-btn" data-id="'+rowId+'" title="Name, Kanton, Schwerpunkt, Stufe, Kontakt usw. ändern">✎ Bearbeiten</button><button type="button" class="rm-btn" data-id="'+rowId+'" title="Diese Institution aus der gemeinsamen Liste löschen">Entfernen</button></td>' +
+        '<td class="name-cell">'+escapeHtml(r.name)+(r.source==="ivse" ? '<br><span class="source-tag">IVSE-Datenbank</span>' : '')+'<br><button type="button" class="edit-btn admin-only" data-id="'+rowId+'" title="Name, Kanton, Schwerpunkt, Stufe, Kontakt usw. ändern">✎ Bearbeiten</button><button type="button" class="rm-btn admin-only" data-id="'+rowId+'" title="Diese Institution aus der gemeinsamen Liste löschen">Entfernen</button></td>' +
         '<td class="plaetze-cell">'+plaetzeCell+'</td>' +
         '<td><span class="kanton-pill-badge">'+escapeHtml(r.kanton)+'</span></td>' +
         '<td>'+spBadges+'</td>' +
@@ -1261,6 +1295,7 @@
         var id = e.target.getAttribute("data-id");
         var row = schools.find(function(s){ return s._id === id; });
         if(!row) return;
+        if(!isAdmin && (row.adresse || row.plz || row.ort)){ render(); return; }
         var inp = e.target.value.trim();
         var mm = /^(.*?)[,\s]+(\d{4})\s+(.+)$/.exec(inp);
         if(mm){ row.adresse = mm[1].trim(); row.plz = mm[2]; row.ort = mm[3].trim(); }
@@ -1290,6 +1325,7 @@
     });
     wrap.querySelectorAll(".edit-save").forEach(function(btn){
       btn.addEventListener("click", function(e){
+        if(!isAdmin) return;
         var id = e.target.getAttribute("data-id");
         var row = schools.find(function(s){ return s._id === id; });
         var box = wrap.querySelector('tr[data-edit-for="'+id+'"]');
@@ -1321,7 +1357,7 @@
       btn.addEventListener("click", function(e){
         var id = e.target.getAttribute("data-id");
         var row = schools.find(function(s){ return s._id === id; });
-        if(!row) return;
+        if(!row || !isAdmin) return;
         if(!confirm("„"+row.name+"“ wirklich für alle aus der Liste löschen?")) return;
         schools = schools.filter(function(s){ return s._id !== id; });
         rebuildSchwerpunktPills();
@@ -1435,14 +1471,17 @@
   }
 
   document.getElementById("btnLoadStarter").addEventListener("click", function(){
+    if(!isAdmin) return;
     addRows(JSON.parse(JSON.stringify(STARTER_DATA)), true);
     setImportStatus(STARTER_DATA.length + " Institutionen geladen.", "ok");
   });
   document.getElementById("btnClear").addEventListener("click", function(){
+    if(!isAdmin) return;
     schools = []; homeCoords = null; render();
     setImportStatus("Liste geleert.", "");
   });
   document.getElementById("fileInput").addEventListener("change", function(e){
+    if(!isAdmin) return;
     var file = e.target.files[0];
     if(!file) return;
     var reader = new FileReader();
@@ -1458,6 +1497,7 @@
     reader.readAsText(file, "UTF-8");
   });
   document.getElementById("btnAppendPaste").addEventListener("click", function(){
+    if(!isAdmin) return;
     var txt = document.getElementById("pasteArea").value;
     if(!txt.trim()){ setImportStatus("Kein Text zum Einfügen vorhanden.", "err"); return; }
     try{
@@ -1468,6 +1508,7 @@
     }catch(err){ setImportStatus("Fehler beim Einlesen: " + err.message, "err"); }
   });
   document.getElementById("btnReplacePaste").addEventListener("click", function(){
+    if(!isAdmin) return;
     var txt = document.getElementById("pasteArea").value;
     if(!txt.trim()){ setImportStatus("Kein Text zum Einfügen vorhanden.", "err"); return; }
     try{
@@ -1824,6 +1865,58 @@
       st.textContent = "„"+name+"“ hinzugefügt."; st.className="status-line ok";
     });
   })();
+
+
+  // ---------- ADMIN-SCHUTZ ----------
+  // Schützt die Stammdaten der Institutionen vor versehentlichen oder wilden Änderungen im Team.
+  // Hinweis: Das ist eine Sperre in der Oberfläche, kein Hochsicherheitsschutz.
+  var ADMIN_HASH = "7018af8b7d9628a14329b1bd0fa59e20486b4b81f485ea246583b70f5692504b";
+  function sha256(str){
+    function rr(n,x){ return (x>>>n)|(x<<(32-n)); }
+    var K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],pr=[],c=2;
+    while(K.length<64){ var isP=true; for(var q=0;q<pr.length;q++){ if(c%pr[q]===0){ isP=false; break; } }
+      if(isP){ pr.push(c); K.push(Math.floor((Math.pow(c,1/3)%1)*4294967296)); } c++; }
+    var bytes=unescape(encodeURIComponent(str)).split("").map(function(ch){ return ch.charCodeAt(0); });
+    var bitLen=bytes.length*8; bytes.push(128);
+    while(bytes.length%64!==56) bytes.push(0);
+    for(var i=7;i>=0;i--) bytes.push(i>=4 ? 0 : (bitLen>>>(i*8))&255);
+    for(var o=0;o<bytes.length;o+=64){
+      var w=[]; for(var t=0;t<16;t++) w[t]=(bytes[o+t*4]<<24)|(bytes[o+t*4+1]<<16)|(bytes[o+t*4+2]<<8)|bytes[o+t*4+3];
+      for(t=16;t<64;t++){ var s0=rr(7,w[t-15])^rr(18,w[t-15])^(w[t-15]>>>3), s1=rr(17,w[t-2])^rr(19,w[t-2])^(w[t-2]>>>10); w[t]=(w[t-16]+s0+w[t-7]+s1)|0; }
+      var a=H[0],b=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(t=0;t<64;t++){
+        var S1=rr(6,e)^rr(11,e)^rr(25,e), ch=(e&f)^(~e&g), t1=(h+S1+ch+K[t]+w[t])|0;
+        var S0=rr(2,a)^rr(13,a)^rr(22,a), mj=(a&b)^(a&cc)^(b&cc), t2=(S0+mj)|0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=cc; cc=b; b=a; a=(t1+t2)|0;
+      }
+      H=[(H[0]+a)|0,(H[1]+b)|0,(H[2]+cc)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+    }
+    return H.map(function(x){ return ("00000000"+(x>>>0).toString(16)).slice(-8); }).join("");
+  }
+  var isAdmin = false;
+  function setAdmin(on){
+    isAdmin = !!on;
+    document.body.classList.toggle("is-admin", isAdmin);
+    try{ if(isAdmin) sessionStorage.setItem("sonderschulen_admin","1"); else sessionStorage.removeItem("sonderschulen_admin"); }catch(e){}
+    document.getElementById("adminStateLabel").textContent = isAdmin
+      ? "🔓 Admin-Modus aktiv: Institutionen können bearbeitet, gelöscht und importiert werden."
+      : "🔒 Angaben zu den Institutionen (Name, Kanton, Schwerpunkt, Kontakt, Adresse, Löschen, Import) sind gesperrt. Änderungen nur über die Administration.";
+    schools.forEach(function(r){ r._edit = false; });
+    render();
+  }
+  document.getElementById("btnAdminUnlock").addEventListener("click", function(){
+    var inp = document.getElementById("adminCodeInput"), st = document.getElementById("adminStatus");
+    if(sha256("sonderschulen-v1|" + inp.value.trim()) === ADMIN_HASH){
+      inp.value = ""; st.textContent = ""; st.className = "status-line";
+      setAdmin(true);
+    } else {
+      st.textContent = "Code stimmt nicht."; st.className = "status-line err";
+    }
+  });
+  document.getElementById("adminCodeInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter") document.getElementById("btnAdminUnlock").click();
+  });
+  document.getElementById("btnAdminLock").addEventListener("click", function(){ setAdmin(false); });
 
   // ---------- INIT ----------
   buildKantonDropdown();
